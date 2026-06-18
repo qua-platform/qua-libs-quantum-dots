@@ -1,0 +1,8 @@
+# TODO: define package metadata for quantum-dots repo
+# TODO: add dependencies (qm-qua, qualang-tools, qcodes/pyvisa for QDAC2 tutorial)
+# TODO: define packages/modules if any folders become installable
+# TODO: QCA scripts currently use local configuration.py + macros.py per setup (standalone pattern)
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

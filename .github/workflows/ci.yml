@@ -1,0 +1,9 @@
+# TODO: CI for qua-libs-quantum-dots
+# Expected checks:
+#   - Formatting (black) on Quantum-Control-Applications/Quantum-Dots/
+#   - Optional notebook validation for Tutorials/intro-to-qdac2/
+#   - Note: many scripts depend on hardware-specific configs (QDAC2, Octave)
+#
+# name: ci
+# on: [push, pull_request]
+# jobs: ...
