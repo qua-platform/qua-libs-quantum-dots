@@ -1,8 +1,44 @@
-# TODO: define package metadata for quantum-dots repo
-# TODO: add dependencies (qm-qua, qualang-tools, qcodes/pyvisa for QDAC2 tutorial)
-# TODO: define packages/modules if any folders become installable
-# TODO: QCA scripts currently use local configuration.py + macros.py per setup (standalone pattern)
+# qua-libs-quantum-dots is a collection of QUA examples, not an installable
+# package itself. `package = false` is the uv-native equivalent of the original
+# qua-libs Poetry `package-mode = false`: `uv sync` builds a runnable environment
+# from the dependencies below without making the repo an installable package.
+#
+# Runtime dependencies are derived from the imports this repo's scripts actually
+# use (QDAC2 / Octave quantum-dot tutorials and use cases).
 
-[build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
+[project]
+name = "qua-libs-quantum-dots"
+version = "0"
+description = "Quantum-dot QUA libraries and examples"
+license = { text = "BSD-3-Clause" }
+authors = [{ name = "Quantum Machines", email = "info@quantum-machines.co" }]
+requires-python = ">=3.10,<3.13"
+dependencies = [
+    "qm-qua>=1.2.0",
+    "qualang-tools>=0.19.0",
+    "numpy>=1.18.5",
+    "scipy>=1.7.0",
+    "matplotlib>=3.2.2",
+    "plotly>=5.24.1",
+    "PyVISA>=1.11.3",
+    "qcodes_contrib_drivers",
+    "ipython",
+]
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = ["black>=24.3,<25", "ruff>=0.6,<1"]
+
+[tool.black]
+line-length = 120
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+# `from qm.qua import *` is the idiomatic QUA style (F403/F405); single-letter
+# names like I/Q/l are standard in physics code (E741). Ignoring these keeps
+# ruff's output useful. Run locally with: uv run ruff check .
+ignore = ["F403", "F405", "E741"]
