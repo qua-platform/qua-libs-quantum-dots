@@ -23,3 +23,6 @@ dist/
 .idea/
 .vscode/
 .DS_Store
+
+# Installer-local config (telemetry.toml, etc.)
+**/.qua-libs/
