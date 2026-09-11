@@ -47,7 +47,7 @@ with program() as charge_sensor_sweep:
     n = declare(int)  # QUA integer used as an index for the averaging loop
     i = declare(int)  # QUA integer used as an index to loop over the voltage points
     j = declare(int)  # QUA integer used as an index to loop over the voltage points
-    n_st = declare_stream()  # Stream for the iteration number (progress bar)
+    n_st = declare_output_stream()  # Stream for the iteration number (progress bar)
 
     with for_(i, 0, i < n_points + 1, i + 1):
         # Pause the OPX to update the external DC voltages in Python
@@ -106,9 +106,9 @@ if simulate:
     waveform_report.create_plot(samples, plot=True, save_path=str(Path(__file__).resolve()))
 else:
     # Open the quantum machine
-    qm = qmm.open_qm(config)
+    qm = qmm.open_qm(controller_config)
     # Send the QUA program to the OPX, which compiles and executes it
-    job = qm.execute(charge_sensor_sweep)
+    job = qm.execute(charge_sensor_sweep, config=logical_config)
     # Live plotting
     fig = plt.figure()
     interrupt_on_close(fig, job)  # Interrupts the job when closing the figure

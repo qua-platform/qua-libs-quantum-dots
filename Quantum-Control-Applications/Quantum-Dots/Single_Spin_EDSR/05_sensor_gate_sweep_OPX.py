@@ -50,17 +50,17 @@ save_data_dict = {
 with program() as charge_sensor_sweep:
     dc = declare(fixed)  # QUA variable for the voltage sweep
     n = declare(int)  # QUA variable for the averaging loop
-    n_st = declare_stream()  # Stream for the averaging iteration 'n'
+    n_st = declare_output_stream()  # Stream for the averaging iteration 'n'
 
     with for_(n, 0, n < n_avg, n + 1):
         # Set the voltage to the 1st point of the sweep
-        play("step" * amp(offsets[0] / charge_sensor_amp), "sensor_gate_sticky")
+        play("step", "sensor_gate_sticky", amplitude_scale=offsets[0] / charge_sensor_amp)
         # Wait for the voltage to settle (depends on the bias-tee cut-off frequency)
         wait(1 * u.ms, "sensor_gate_sticky")
         with for_(*from_array(dc, offsets)):
             # Play only from the second iteration
             with if_(~(dc == offsets[0])):
-                play("step" * amp(d_offset / charge_sensor_amp), "sensor_gate_sticky")
+                play("step", "sensor_gate_sticky", amplitude_scale=d_offset / charge_sensor_amp)
                 # Wait for the voltage to settle (depends on the bias-tee cut-off frequency)
                 wait(1 * u.ms, "sensor_gate_sticky")
             align()
@@ -110,9 +110,9 @@ if simulate:
     waveform_report.create_plot(samples, plot=True, save_path=str(Path(__file__).resolve()))
 else:
     # Open the quantum machine
-    qm = qmm.open_qm(config)
+    qm = qmm.open_qm(controller_config)
     # Send the QUA program to the OPX, which compiles and executes it
-    job = qm.execute(charge_sensor_sweep)
+    job = qm.execute(charge_sensor_sweep, config=logical_config)
     # Get results from QUA program
     results = fetching_tool(job, data_list=["I", "Q", "iteration"], mode="live")
     # Live plotting

@@ -32,7 +32,7 @@ n_avg = 100  # Number of averaging loops
 ###################
 with program() as tof_prog:
     n = declare(int)  # QUA variable for the averaging loop
-    adc_st = declare_stream(adc_trace=True)  # The stream to store the raw ADC trace
+    adc_st = declare_output_stream(adc_trace=True)  # The stream to store the raw ADC trace
 
     with for_(n, 0, n < n_avg, n + 1):
         # Reset the phase of the digital oscillator associated to the resonator element. Needed to average the cosine signal.
@@ -77,9 +77,9 @@ if simulate:
     waveform_report.create_plot(samples, plot=True, save_path=str(Path(__file__).resolve()))
 else:
     # Open the quantum machine
-    qm = qmm.open_qm(config)
+    qm = qmm.open_qm(controller_config)
     # Send the QUA program to the OPX, which compiles and executes it
-    job = qm.execute(tof_prog)
+    job = qm.execute(tof_prog, config=logical_config)
     # Creates a result handle to fetch data from the OPX
     res_handles = job.result_handles
     # Waits (blocks the Python console) until all results have been acquired

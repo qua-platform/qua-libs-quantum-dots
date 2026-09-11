@@ -58,8 +58,8 @@ with program() as spiral_scan:
 
     x = declare(fixed)  # a variable to keep track of the x coordinate
     y = declare(fixed)  # a variable to keep track of the x coordinate
-    x_st = declare_stream()
-    y_st = declare_stream()
+    x_st = declare_output_stream()
+    y_st = declare_output_stream()
     average = declare(int)  # an index variable for the average
     moves_per_edge = declare(int)  # the number of moves per edge [1, resolution]
     completed_moves = declare(int)  # the number of completed move [0, resolution ** 2]
@@ -67,7 +67,7 @@ with program() as spiral_scan:
 
     # declaring the measured variables and their streams
     I, Q = declare(fixed), declare(fixed)
-    I_stream, Q_stream = declare_stream(), declare_stream()
+    I_stream, Q_stream = declare_output_stream(), declare_output_stream()
 
     with for_(average, 0, average < n_avg, average + 1):
         # initialising variables
@@ -110,7 +110,7 @@ with program() as spiral_scan:
                     ramp_to_zero(x_element, duration=ramp_to_zero_duration)
                 # playing the constant pulse to move to the next pixel
                 with else_():
-                    play("jump" * amp(movement_direction * x_step_size), x_element)
+                    play("jump", x_element, amplitude_scale=movement_direction * x_step_size)
 
                 # Make sure that we measure after the pulse has settled
                 align(x_element, y_element, measured_element)
@@ -147,7 +147,7 @@ with program() as spiral_scan:
                     ramp_to_zero(y_element, duration=ramp_to_zero_duration)
                 # playing the constant pulse to move to the next pixel
                 with else_():
-                    play("jump" * amp(movement_direction * y_step_size), y_element)
+                    play("jump", y_element, amplitude_scale=movement_direction * y_step_size)
 
                 # Make sure that we measure after the pulse has settled
                 align(x_element, y_element, measured_element)
@@ -189,7 +189,7 @@ with program() as spiral_scan:
                 ramp_to_zero(x_element, duration=ramp_to_zero_duration)
             # playing the constant pulse to move to the next pixel
             with else_():
-                play("jump" * amp(movement_direction * x_step_size), x_element)
+                play("jump", x_element, amplitude_scale=movement_direction * x_step_size)
 
             # Make sure that we measure after the pulse has settled
             align(x_element, y_element, measured_element)
@@ -293,9 +293,9 @@ if simulation is True:
 
 else:
     # Open a quantum machine
-    qm = qmm.open_qm(config)
+    qm = qmm.open_qm(controller_config)
     # Execute the QUA program
-    job = qm.execute(spiral_scan)
+    job = qm.execute(spiral_scan, config=logical_config)
     # fetch the data
     results = fetching_tool(job, ["I", "Q", "iteration"], mode="live")
     # Live plot

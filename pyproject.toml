@@ -12,11 +12,11 @@ version = "0"
 description = "Quantum-dot QUA libraries and examples"
 license = { file = "LICENSE" }
 authors = [{ name = "Quantum Machines", email = "info@quantum-machines.co" }]
-requires-python = ">=3.10,<3.13"
+requires-python = ">=3.10,<3.15"
 dependencies = [
-    "qm-qua>=1.2.0",
+    "qm-qua==1.4.0",
     "qualang-tools>=0.19.0",
-    "qua-libs-core@git+https://github.com/qua-platform/qua-libs-core.git",
+    "qua-libs-core@git+https://github.com/qua-platform/qua-libs-core.git@QL-1212-qua141-py314",
     "numpy>=1.18.5",
     "scipy>=1.7.0",
     "matplotlib>=3.2.2",
@@ -43,3 +43,6 @@ line-length = 120
 # names like I/Q/l are standard in physics code (E741). Ignoring these keeps
 # ruff's output useful. Run locally with: uv run ruff check .
 ignore = ["F403", "F405", "E741"]
+
+[tool.uv.sources]
+qua-libs-core = { git = "https://github.com/qua-platform/qua-libs-core.git", branch = "QL-1212-qua141-py314" }

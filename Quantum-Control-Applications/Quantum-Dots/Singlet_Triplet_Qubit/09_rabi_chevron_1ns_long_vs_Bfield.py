@@ -118,7 +118,7 @@ with program() as Rabi_prog:
     t_cycles = declare(int)  # QUA variable for the qubit pulse duration
     t_left_ns = declare(int)  # QUA variable for the remainder
     i = declare(int)  # QUA variable for the magnetic field sweep
-    n_st = declare_stream()  # Stream for the iteration number (progress bar)
+    n_st = declare_output_stream()  # Stream for the iteration number (progress bar)
     with for_(i, 0, i < len(B_fields) + 1, i + 1):
         pause()
         with for_(n, 0, n < n_avg, n + 1):  # The averaging loop
@@ -226,9 +226,9 @@ if simulate:
     waveform_report.create_plot(samples, plot=True, save_path=str(Path(__file__).resolve()))
 else:
     # Open the quantum machine
-    qm = qmm.open_qm(config)
+    qm = qmm.open_qm(controller_config)
     # Send the QUA program to the OPX, which compiles and executes it
-    job = qm.execute(Rabi_prog)
+    job = qm.execute(Rabi_prog, config=logical_config)
     # Live plotting
     fig = plt.figure()
     interrupt_on_close(fig, job)  # Interrupts the job when closing the figure

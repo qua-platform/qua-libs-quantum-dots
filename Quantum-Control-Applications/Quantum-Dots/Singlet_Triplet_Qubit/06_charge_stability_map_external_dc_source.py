@@ -67,7 +67,7 @@ with program() as charge_stability_prog:
     counter = declare(int)  # QUA integer used as an index for the Coulomb pulse
     i = declare(int)  # QUA integer used as an index to loop over the voltage points
     j = declare(int)  # QUA integer used as an index to loop over the voltage points
-    n_st = declare_stream()  # Stream for the iteration number (progress bar)
+    n_st = declare_output_stream()  # Stream for the iteration number (progress bar)
     I = declare(fixed)
     Q = declare(fixed)
     dc_signal = declare(fixed)
@@ -90,8 +90,8 @@ with program() as charge_stability_prog:
             # ____|    |____|    |____|    |____|    |...
             with for_(counter, 0, counter < N, counter + 1):
                 # The Coulomb pulse
-                play("coulomb_step" * amp(Coulomb_amp / P1_step_amp), "P1")
-                play("coulomb_step" * amp(-Coulomb_amp / P1_step_amp), "P1")
+                play("coulomb_step", "P1", amplitude_scale=Coulomb_amp / P1_step_amp)
+                play("coulomb_step", "P1", amplitude_scale=-Coulomb_amp / P1_step_amp)
 
             with for_(n, 0, n < n_avg, n + 1):  # The averaging loop
                 # RF reflectometry: the voltage measured by the analog input 2 is recorded, demodulated at the readout
@@ -146,9 +146,9 @@ if simulate:
     waveform_report.create_plot(samples, plot=True, save_path=str(Path(__file__).resolve()))
 else:
     # Open the quantum machine
-    qm = qmm.open_qm(config)
+    qm = qmm.open_qm(controller_config)
     # Send the QUA program to the OPX, which compiles and executes it
-    job = qm.execute(charge_stability_prog)
+    job = qm.execute(charge_stability_prog, config=logical_config)
     # Live plotting
     fig = plt.figure()
     interrupt_on_close(fig, job)  # Interrupts the job when closing the figure

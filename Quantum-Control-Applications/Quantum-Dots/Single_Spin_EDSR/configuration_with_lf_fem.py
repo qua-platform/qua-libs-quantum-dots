@@ -2,6 +2,8 @@
 QUA-Config supporting OPX1000 w/ LF-FEM & External Mixers
 """
 
+from qua_libs_core.qua_config import merge_qua_config
+
 from pathlib import Path
 
 import numpy as np
@@ -144,8 +146,7 @@ cw_len = 100  # in ns
 #############################################
 #                  Config                   #
 #############################################
-config = {
-    "version": 1,
+controller_config = {
     "controllers": {
         con: {
             "type": "opx1000",
@@ -229,6 +230,17 @@ config = {
             },
         }
     },
+    "mixers": {
+        "mixer_qubit": [
+            {
+                "intermediate_frequency": qubit_IF,
+                "lo_frequency": qubit_LO,
+                "correction": IQ_imbalance(qubit_g, qubit_phi),
+            },
+        ],
+    },
+}
+logical_config = {
     "elements": {
         "P1": {
             "singleInput": {
@@ -575,13 +587,5 @@ config = {
             "sine": [(1.0, reflectometry_readout_length)],
         },
     },
-    "mixers": {
-        "mixer_qubit": [
-            {
-                "intermediate_frequency": qubit_IF,
-                "lo_frequency": qubit_LO,
-                "correction": IQ_imbalance(qubit_g, qubit_phi),
-            },
-        ],
-    },
 }
+config = merge_qua_config(controller_config, logical_config)

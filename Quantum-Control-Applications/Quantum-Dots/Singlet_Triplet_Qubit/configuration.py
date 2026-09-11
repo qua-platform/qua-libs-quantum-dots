@@ -1,3 +1,5 @@
+from qua_libs_core.qua_config import merge_qua_config
+
 from pathlib import Path
 import numpy as np
 import plotly.io as pio
@@ -97,8 +99,7 @@ pi_half_amps = [0.27, -0.27]
 #############################################
 #                  Config                   #
 #############################################
-config = {
-    "version": 1,
+controller_config = {
     "controllers": {
         "con1": {
             "analog_outputs": {
@@ -118,6 +119,8 @@ config = {
             },
         },
     },
+}
+logical_config = {
     "elements": {
         "P1": {
             "singleInput": {
@@ -407,3 +410,4 @@ config = {
         },
     },
 }
+config = merge_qua_config(controller_config, logical_config)

@@ -78,7 +78,7 @@ with program() as PSB_search_prog:
     counter = declare(int)  # QUA integer used as an index for the Coulomb pulse
     i = declare(int)  # QUA integer used as an index to loop over the voltage points
     j = declare(int)  # QUA integer used as an index to loop over the voltage points
-    n_st = declare_stream()  # Stream for the iteration number (progress bar)
+    n_st = declare_output_stream()  # Stream for the iteration number (progress bar)
     I = declare(fixed)
     Q = declare(fixed)
     dc_signal = declare(fixed)
@@ -183,9 +183,9 @@ if simulate:
     waveform_report.create_plot(samples, plot=True, save_path=str(Path(__file__).resolve()))
 else:
     # Open the quantum machine
-    qm = qmm.open_qm(config)
+    qm = qmm.open_qm(controller_config)
     # Send the QUA program to the OPX, which compiles and executes it
-    job = qm.execute(PSB_search_prog)
+    job = qm.execute(PSB_search_prog, config=logical_config)
     # Get results from QUA program and initialize live plotting
     results = fetching_tool(job, data_list=["I", "Q", "dc_signal", "iteration"], mode="live")
     # Live plotting

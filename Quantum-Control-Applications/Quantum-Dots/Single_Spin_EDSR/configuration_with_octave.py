@@ -1,3 +1,5 @@
+from qua_libs_core.qua_config import merge_qua_config
+
 from pathlib import Path
 
 import plotly.io as pio
@@ -112,8 +114,7 @@ cw_len = 100  # in ns
 #############################################
 #                  Config                   #
 #############################################
-config = {
-    "version": 1,
+controller_config = {
     "controllers": {
         "con1": {
             "analog_outputs": {
@@ -135,6 +136,21 @@ config = {
             },
         },
     },
+    "octaves": {
+        "oct1": {
+            "RF_outputs": {
+                2: {
+                    "LO_frequency": qubit_LO,
+                    "LO_source": "internal",
+                    "output_mode": "always_on",
+                    "gain": octave_gain,
+                },
+            },
+            "connectivity": "con1",
+        }
+    },
+}
+logical_config = {
     "elements": {
         "P1": {
             "singleInput": {
@@ -262,19 +278,6 @@ config = {
             "time_of_flight": time_of_flight,
             "smearing": 0,
         },
-    },
-    "octaves": {
-        "oct1": {
-            "RF_outputs": {
-                2: {
-                    "LO_frequency": qubit_LO,
-                    "LO_source": "internal",
-                    "output_mode": "always_on",
-                    "gain": octave_gain,
-                },
-            },
-            "connectivity": "con1",
-        }
     },
     "pulses": {
         "P1_step_pulse": {
@@ -490,3 +493,4 @@ config = {
         },
     },
 }
+config = merge_qua_config(controller_config, logical_config)

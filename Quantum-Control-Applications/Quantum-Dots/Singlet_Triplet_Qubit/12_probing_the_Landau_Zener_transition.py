@@ -72,14 +72,14 @@ with program() as Landau_Zener_prog:
     t = declare(int)  # QUA variable for the qubit pulse duration
     t_R = declare(int)  # QUA variable for the qubit drive amplitude pre-factor
     rate = declare(fixed)  # QUA variable for the qubit drive amplitude pre-factor
-    n_st = declare_stream()  # Stream for the iteration number (progress bar)
+    n_st = declare_output_stream()  # Stream for the iteration number (progress bar)
 
     I = declare(fixed)  # QUA variable for the measured 'I' quadrature
     Q = declare(fixed)  # QUA variable for the measured 'Q' quadrature
     dc_signal = declare(fixed)  # QUA variable for the measured dc signal
-    I_st = declare_stream()  # Stream for the iteration number (progress bar)
-    Q_st = declare_stream()  # Stream for the iteration number (progress bar)
-    dc_signal_st = declare_stream()  # Stream for the iteration number (progress bar)
+    I_st = declare_output_stream()  # Stream for the iteration number (progress bar)
+    Q_st = declare_output_stream()  # Stream for the iteration number (progress bar)
+    dc_signal_st = declare_output_stream()  # Stream for the iteration number (progress bar)
 
     # Ensure that the result variables are assigned to the measurement elements
     assign_variables_to_element("tank_circuit", I, Q)
@@ -167,9 +167,9 @@ if simulate:
     waveform_report.create_plot(samples, plot=True, save_path=str(Path(__file__).resolve()))
 else:
     # Open a quantum machine to execute the QUA program
-    qm = qmm.open_qm(config)
+    qm = qmm.open_qm(controller_config)
     # Send the QUA program to the OPX, which compiles and executes it - Execute does not block python!
-    job = qm.execute(Landau_Zener_prog)
+    job = qm.execute(Landau_Zener_prog, config=logical_config)
     # Get results from QUA program and initialize live plotting
     results = fetching_tool(job, data_list=["I", "Q", "dc_signal", "iteration"], mode="live")
     # Live plotting

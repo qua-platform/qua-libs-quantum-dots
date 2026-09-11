@@ -15,6 +15,7 @@ Before proceeding to the next node:
 """
 
 from qm.qua import *
+from qm.qua.extensions import QuaIterable, QuaIterableRange
 from qm import QuantumMachinesManager
 from qm import SimulationConfig
 from configuration import *
@@ -44,33 +45,28 @@ save_data_dict = {
 # The QUA program #
 ###################
 with program() as reflectometry_spectro:
-    f = declare(int)  # QUA variable for the frequency sweep
+    shots = QuaIterableRange("shots", n_avg)
+    f_sweep = QuaIterable("f", frequencies)
     n = declare(int)  # QUA variable for the averaging loop
-    I = declare(fixed)  # QUA variable for the measured 'I' quadrature
-    Q = declare(fixed)  # QUA variable for the measured 'Q' quadrature
-    I_st = declare_stream()  # Stream for the 'I' quadrature
-    Q_st = declare_stream()  # Stream for the 'Q' quadrature
-    n_st = declare_stream()  # Stream for the averaging iteration 'n'
-
-    with for_(n, 0, n < n_avg, n + 1):
-        with for_(*from_array(f, frequencies)):
+    n_st = declare_output_stream()  # Stream for the averaging iteration 'n'
+    for shot in shots:
+        assign(n, shot)
+        save(n, n_st)
+        for f in f_sweep:
+            I = declare_with_stream(fixed, "I", average_axes=["shots"])
+            Q = declare_with_stream(fixed, "Q", average_axes=["shots"])
             # Update the frequency of the tank_circuit element
             update_frequency("tank_circuit", f)
             # RF reflectometry: the voltage measured by the analog input 2 is recorded, demodulated at the readout
             # frequency and the integrated quadratures are stored in "I" and "Q"
             # Please choose the right "out1" or "out2" according to the connectivity
-            measure("readout", "tank_circuit", None, demod.full("cos", I, "out2"), demod.full("sin", Q, "out2"))
-            save(I, I_st)
-            save(Q, Q_st)
+            measure("readout", "tank_circuit", demod.full("cos", I, "out2"), demod.full("sin", Q, "out2"))
             # Wait at each iteration in order to ensure that the data will not be transferred faster than 1 sample
             # per µs to the stream processing. Otherwise, the processor will receive the samples faster than it can
             # process them which can cause the OPX to crash.
             wait(1_000 * u.ns, "tank_circuit")
-        save(n, n_st)
 
     with stream_processing():
-        I_st.buffer(len(frequencies)).average().save("I")
-        Q_st.buffer(len(frequencies)).average().save("Q")
         n_st.save("iteration")
 
 #####################################
@@ -100,9 +96,9 @@ if simulate:
     waveform_report.create_plot(samples, plot=True, save_path=str(Path(__file__).resolve()))
 else:
     # Open the quantum machine
-    qm = qmm.open_qm(config)
+    qm = qmm.open_qm(controller_config)
     # Send the QUA program to the OPX, which compiles and executes it
-    job = qm.execute(reflectometry_spectro)
+    job = qm.execute(reflectometry_spectro, config=logical_config)
     # Get results from QUA program
     results = fetching_tool(job, data_list=["I", "Q", "iteration"], mode="live")
     # Live plotting

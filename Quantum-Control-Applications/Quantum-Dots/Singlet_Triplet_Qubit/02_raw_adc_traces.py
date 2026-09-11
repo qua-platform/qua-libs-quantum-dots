@@ -25,15 +25,15 @@ n_avg = 100  # The number of averages
 ###################
 with program() as raw_trace_prog:
     n = declare(int)  # QUA variable for the averaging loop
-    adc_dc_st = declare_stream(adc_trace=True)  # The stream to store the raw ADC trace for the DC line
-    adc_rf_st = declare_stream(adc_trace=True)  # The stream to store the raw ADC trace for the RF line
+    adc_dc_st = declare_output_stream(adc_trace=True)  # The stream to store the raw ADC trace for the DC line
+    adc_rf_st = declare_output_stream(adc_trace=True)  # The stream to store the raw ADC trace for the RF line
 
     with for_(n, 0, n < n_avg, n + 1):  # QUA for_ loop for averaging
         # Make sure that the readout pulse is sent with the same phase so that the acquired signal does not average out
         reset_phase("tank_circuit")
         # *amp(0) sets the amplitude to zero, thus the collected trace is the digitization of the analog input
         # in the majority of cases the DC bias to the sensor is applied with an external DC source.
-        measure("readout" * amp(0), "TIA", adc_dc_st)
+        measure("readout", "TIA", adc_dc_st, amplitude_scale=0)
         # Measure the tank circuit (send a readout pulse and record the raw ADC trace)
         # Wait for the resonator to deplete
         wait(1_000 * u.ns, "TIA", "tank_circuit")
@@ -74,9 +74,9 @@ if simulate:
     waveform_report.create_plot(samples, plot=True, save_path=str(Path(__file__).resolve()))
 else:
     # Open a quantum machine to execute the QUA program
-    qm = qmm.open_qm(config)
+    qm = qmm.open_qm(controller_config)
     # Send the QUA program to the OPX, which compiles and executes it
-    job = qm.execute(raw_trace_prog)
+    job = qm.execute(raw_trace_prog, config=logical_config)
     # Creates a result handle to fetch data from the OPX
     res_handles = job.result_handles
     # Waits (blocks the Python console) until all results have been acquired

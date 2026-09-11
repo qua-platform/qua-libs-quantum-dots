@@ -16,23 +16,23 @@ def round_to_fixed(x, number_of_bits=12):
 
 def measurement_macro_with_pulses(x_element, y_element, measured_element, wait_before_meas, I, I_stream, Q, Q_stream):
     # jump downwards diagonally to initialise the spin state
-    play("jump" * amp(+0.05), x_element, duration=100)
-    play("jump" * amp(-0.05), y_element, duration=100)
+    play("jump", x_element, duration=100, amplitude_scale=+0.05)
+    play("jump", y_element, duration=100, amplitude_scale=-0.05)
 
     # jump upwards diagonally to potentially move to the S-T_ avoided crossing
-    play("jump" * amp(-0.1), x_element, duration=100)
-    play("jump" * amp(+0.1), y_element, duration=100)
+    play("jump", x_element, duration=100, amplitude_scale=-0.1)
+    play("jump", y_element, duration=100, amplitude_scale=+0.1)
 
     # return to initial value
-    play("jump" * amp(+0.05), x_element, duration=100)
-    play("jump" * amp(-0.05), y_element, duration=100)
+    play("jump", x_element, duration=100, amplitude_scale=+0.05)
+    play("jump", y_element, duration=100, amplitude_scale=-0.05)
 
     align(x_element, y_element, measured_element)
 
     # wait for 1us before measuring
     # wait(wait_before_meas // 4, measured_element)
 
-    measure("measure", measured_element, None, demod.full("cos", I), demod.full("sin", Q))
+    measure("measure", measured_element, demod.full("cos", I), demod.full("sin", Q))
     save(I, I_stream)
     save(Q, Q_stream)
 
@@ -41,7 +41,6 @@ def measurement_macro(measured_element, I, I_stream, Q, Q_stream):
     measure(
         "measure",
         measured_element,
-        None,
         demod.full("cos", I),
         demod.full("sin", Q),
     )

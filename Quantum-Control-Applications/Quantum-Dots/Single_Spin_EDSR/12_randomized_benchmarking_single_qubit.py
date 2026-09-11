@@ -301,12 +301,12 @@ with program() as rb:
     assign_variables_to_element("TIA", dc_signal)
 
     # The relevant streams
-    m_st = declare_stream()
+    m_st = declare_output_stream()
     if state_discrimination:
-        state_st = declare_stream()
+        state_st = declare_output_stream()
     else:
-        I_st = declare_stream()
-        Q_st = declare_stream()
+        I_st = declare_output_stream()
+        Q_st = declare_output_stream()
 
     with for_(m, 0, m < num_of_sequences, m + 1):  # QUA for_ loop over the random sequences
 
@@ -426,9 +426,9 @@ if simulate:
 
 else:
     # Open the quantum machine
-    qm = qmm.open_qm(config)
+    qm = qmm.open_qm(controller_config)
     # Send the QUA program to the OPX, which compiles and executes it
-    job = qm.execute(rb)
+    job = qm.execute(rb, config=logical_config)
     # Get results from QUA program
     if state_discrimination:
         results = fetching_tool(job, data_list=["state_avg", "iteration"], mode="live")

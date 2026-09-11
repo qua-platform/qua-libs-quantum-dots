@@ -2,6 +2,8 @@
 QUA-Config supporting OPX1000 w/ LF-FEM & MW-FEM
 """
 
+from qua_libs_core.qua_config import merge_qua_config
+
 from pathlib import Path
 
 import plotly.io as pio
@@ -128,8 +130,7 @@ cw_len = 100  # in ns
 #############################################
 #                  Config                   #
 #############################################
-config = {
-    "version": 1,
+controller_config = {
     "controllers": {
         con: {
             "type": "opx1000",
@@ -226,6 +227,8 @@ config = {
             },
         }
     },
+}
+logical_config = {
     "elements": {
         "P1": {
             "singleInput": {
@@ -571,3 +574,4 @@ config = {
         },
     },
 }
+config = merge_qua_config(controller_config, logical_config)

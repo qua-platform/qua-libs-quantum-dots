@@ -67,7 +67,7 @@ with program() as Ramsey_chevron:
     t = declare(int)  # QUA variable for the qubit pulse duration
     f = declare(int)  # QUA variable for the idle level
     phase = declare(fixed)  # QUA variable for dephasing the second pi/2 pulse (virtual Z-rotation)
-    n_st = declare_stream()  # Stream for the iteration number (progress bar)
+    n_st = declare_output_stream()  # Stream for the iteration number (progress bar)
     I = declare(fixed)  # QUA variable for the measured 'I' quadrature
     Q = declare(fixed)  # QUA variable for the measured 'Q' quadrature
     dc_signal = declare(fixed)  # QUA variable for the measured dc signal
@@ -168,9 +168,9 @@ if simulate:
     waveform_report.create_plot(samples, plot=True, save_path=str(Path(__file__).resolve()))
 else:
     # Open the quantum machine
-    qm = qmm.open_qm(config)
+    qm = qmm.open_qm(controller_config)
     # Send the QUA program to the OPX, which compiles and executes it
-    job = qm.execute(Ramsey_chevron)
+    job = qm.execute(Ramsey_chevron, config=logical_config)
     # Get results from QUA program and initialize live plotting
     results = fetching_tool(job, data_list=["I", "Q", "dc_signal", "iteration"], mode="live")
     # Live plotting

@@ -103,7 +103,7 @@ with program() as Rabi_prog:
     t_cycles = declare(int)  # QUA variable for the qubit pulse duration
     t_left_ns = declare(int)  # QUA variable for the remainder
     f = declare(int)  # QUA variable for the qubit drive amplitude
-    n_st = declare_stream()  # Stream for the iteration number (progress bar)
+    n_st = declare_output_stream()  # Stream for the iteration number (progress bar)
     with for_(n, 0, n < n_avg, n + 1):  # The averaging loop
         save(n, n_st)
         with for_(*from_array(f, frequencies)):
@@ -206,9 +206,9 @@ if simulate:
     waveform_report.create_plot(samples, plot=True, save_path=str(Path(__file__).resolve()))
 else:
     # Open the quantum machine
-    qm = qmm.open_qm(config)
+    qm = qmm.open_qm(controller_config)
     # Send the QUA program to the OPX, which compiles and executes it
-    job = qm.execute(Rabi_prog)
+    job = qm.execute(Rabi_prog, config=logical_config)
     # Get results from QUA program and initialize live plotting
     results = fetching_tool(job, data_list=["I", "Q", "dc_signal", "iteration"], mode="live")
     # Live plotting
