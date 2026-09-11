@@ -91,8 +91,8 @@ with program() as Ramsey_chevron:
                     play("pi_half", "P1")
                     play("pi_half", "P2")
                     # Change the idle level in real-time to V_idle
-                    play("step" * amp((V_idle - level_manip[0]) * 4), "P1", duration=t >> 2)
-                    play("step" * amp((-V_idle - level_manip[1]) * 4), "P2", duration=t >> 2)
+                    play("step", "P1", duration=t >> 2, amplitude_scale=(V_idle - level_manip[0]) * 4)
+                    play("step", "P2", duration=t >> 2, amplitude_scale=(-V_idle - level_manip[1]) * 4)
                     # Play the pi half pulses
                     play("pi_half", "P1")
                     play("pi_half", "P2")

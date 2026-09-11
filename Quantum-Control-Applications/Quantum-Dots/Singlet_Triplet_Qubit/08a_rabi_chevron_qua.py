@@ -79,8 +79,8 @@ with program() as Rabi_prog:
                     # Drive the singlet-triplet qubit using an exchange pulse at the end of the manipulation step
                     wait(duration_init * u.ns - (t >> 2) - 4, "P1", "P2")  # Need -4 cycles to compensate the gap
                     wait(4, "P1", "P2")  # Need 4 additional cycles because of a gap
-                    play("step" * amp((Vpi - level_init[0]) * 4), "P1", duration=t >> 2)
-                    play("step" * amp((-Vpi - level_init[1]) * 4), "P2", duration=t >> 2)
+                    play("step", "P1", duration=t >> 2, amplitude_scale=(Vpi - level_init[0]) * 4)
+                    play("step", "P2", duration=t >> 2, amplitude_scale=(-Vpi - level_init[1]) * 4)
 
                     # Measure the dot right after the qubit manipulation
                     wait(duration_init * u.ns, "tank_circuit", "TIA")

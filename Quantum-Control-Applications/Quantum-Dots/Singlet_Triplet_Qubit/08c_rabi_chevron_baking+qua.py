@@ -146,8 +146,8 @@ with program() as Rabi_prog:
                                 pi_list_4ns[ii].run(
                                     amp_array=[("P1", (Vpi - level_init[0]) * 4), ("P2", (-Vpi - level_init[1]) * 4)]
                                 )
-                                play("step" * amp((Vpi - level_init[0]) * 4), "P1", duration=t_cycles)
-                                play("step" * amp((-Vpi - level_init[1]) * 4), "P2", duration=t_cycles)
+                                play("step", "P1", duration=t_cycles, amplitude_scale=(Vpi - level_init[0]) * 4)
+                                play("step", "P2", duration=t_cycles, amplitude_scale=(-Vpi - level_init[1]) * 4)
 
                 # Measure the dot right after the qubit manipulation
                 wait(duration_init * u.ns, "tank_circuit", "TIA")
