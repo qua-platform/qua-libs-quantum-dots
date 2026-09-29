@@ -16,6 +16,13 @@ from qm import QuantumMachinesManager
 from qm.qua import *
 from configuration import *
 
+from qua_libs_core.telemetry import (
+    start_qca_telemetry,
+    trace_execute,
+    trace_open_qm,
+    trace_qmm,
+)
+
 ##################
 #   Parameters   #
 ##################
@@ -28,10 +35,12 @@ with program() as cw_output:
 #####################################
 #  Open Communication with the QOP  #
 #####################################
-qmm = QuantumMachinesManager(host=qop_ip, port=qop_port, cluster_name=cluster_name)
-qm = qmm.open_qm(config)
+telemetry = start_qca_telemetry(__file__)
 
-job = qm.execute(cw_output)
+qmm = trace_qmm(QuantumMachinesManager)(host=qop_ip, port=qop_port, cluster_name=cluster_name)
+qm = trace_open_qm(qmm.open_qm)(config)
+
+job = trace_execute(qm.execute)(cw_output)
 
 # When done, the halt command can be called and the offsets can be written directly into the config file.
 
@@ -111,3 +120,6 @@ job = qm.execute(cw_output)
 # plt.suptitle(f"Image cancellation for {element}")
 #
 # print(f"For {element}, gain is {centers[0]} and phase is {centers[1]}")
+
+# Close the root span and flush.
+telemetry.end()
