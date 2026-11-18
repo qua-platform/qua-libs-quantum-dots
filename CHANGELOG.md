@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### Changed
+
+- Pin `qua-libs-core` to `>=0.5.2,<0.6`.
+
 ## [2026-09-28]
 
 ### Added
