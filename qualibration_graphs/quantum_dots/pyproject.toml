@@ -39,7 +39,7 @@ visa = [
 line-length = 120
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["calibration_utils"]
 
 [build-system]
 requires = ["hatchling"]

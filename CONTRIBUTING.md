@@ -40,7 +40,7 @@ heading; the `changelog` CI job fails without one.
 
 ## Development
 
-This repo uses [uv](https://docs.astral.sh/uv/) and targets Python 3.10–3.12
+This repo uses [uv](https://docs.astral.sh/uv/) and targets Python 3.11–3.12
 (uv will fetch a suitable interpreter). Create a local environment — installs
 the runtime dependencies and dev tools into `.venv`:
 
@@ -51,7 +51,8 @@ uv sync
 ### Formatting — black
 
 Code is formatted with [black](https://black.readthedocs.io/) (line length 120),
-and CI enforces it:
+and CI enforces it. The legacy `Quantum-Control-Applications/` tree is excluded
+(see `[tool.black]` in `pyproject.toml`):
 
 ```
 uv run black .          # format in place
@@ -75,6 +76,18 @@ Repo-root checks (changelog gate):
 ```
 uv run pytest tests
 ```
+
+The installable calibration package has its own build and tests:
+
+```
+cd qualibration_graphs/quantum_dots
+uv build        # build sdist + wheel
+uv run pytest -q
+```
+
+Note: a full test run that imports the package installs `quam-builder` and
+`qualibration-libs` from git; see the `test` job notes in
+`.github/workflows/ci.yml`.
 
 ## License & CLA
 
