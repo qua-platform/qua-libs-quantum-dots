@@ -21,6 +21,15 @@ from configuration import *
 import matplotlib.pyplot as plt
 from scipy.signal import savgol_filter
 
+from qua_libs_core.telemetry import (
+    start_qca_telemetry,
+    trace_execute,
+    trace_get_simulated_samples,
+    trace_open_qm,
+    trace_qmm,
+    trace_simulate,
+)
+
 ##################
 #   Parameters   #
 ##################
@@ -54,7 +63,9 @@ with program() as tof_prog:
 #####################################
 #  Open Communication with the QOP  #
 #####################################
-qmm = QuantumMachinesManager(host=qop_ip, port=qop_port, cluster_name=cluster_name)
+telemetry = start_qca_telemetry(__file__)
+
+qmm = trace_qmm(QuantumMachinesManager)(host=qop_ip, port=qop_port, cluster_name=cluster_name)
 
 #######################
 # Simulate or execute #
@@ -64,9 +75,9 @@ if simulate:
     # Simulates the QUA program for the specified duration
     simulation_config = SimulationConfig(duration=10_000)  # In clock cycles = 4ns
     # Simulate blocks python until the simulation is done
-    job = qmm.simulate(config, tof_prog, simulation_config)
+    job = trace_simulate(qmm.simulate)(config, tof_prog, simulation_config)
     # Get the simulated samples
-    samples = job.get_simulated_samples()
+    samples = trace_get_simulated_samples(job.get_simulated_samples)()
     # Plot the simulated samples
     samples.con1.plot()
     # Get the waveform report object
@@ -77,9 +88,9 @@ if simulate:
     waveform_report.create_plot(samples, plot=True, save_path=str(Path(__file__).resolve()))
 else:
     # Open the quantum machine
-    qm = qmm.open_qm(config)
+    qm = trace_open_qm(qmm.open_qm)(config)
     # Send the QUA program to the OPX, which compiles and executes it
-    job = qm.execute(tof_prog)
+    job = trace_execute(qm.execute)(tof_prog)
     # Creates a result handle to fetch data from the OPX
     res_handles = job.result_handles
     # Waits (blocks the Python console) until all results have been acquired
@@ -128,3 +139,6 @@ else:
     # Update the config
     print(f"DC offset to add to Q in the config: {-adc1_mean:.6f} V")
     print(f"Time Of Flight to add in the config: {delay} ns")
+
+# Close the root span and flush.
+telemetry.end()

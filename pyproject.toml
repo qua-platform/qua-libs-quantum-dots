@@ -1,7 +1,8 @@
-# qua-libs-quantum-dots is a collection of QUA examples, not an installable
-# package itself. `package = false` is the uv-native equivalent of the original
-# qua-libs Poetry `package-mode = false`: `uv sync` builds a runnable environment
-# from the dependencies below without making the repo an installable package.
+# qua-libs-quantum-dots: QCA examples, tutorials, and calibration graphs.
+#
+# This is the uv workspace root. A single `uv sync` creates one .venv with
+# dependencies for Quantum-Control-Applications, Tutorials, and
+# qualibration_graphs/quantum_dots (`quantum-dots-calibrations`).
 #
 # Runtime dependencies are derived from the imports this repo's scripts actually
 # use (QDAC2 / Octave quantum-dot tutorials and use cases).
@@ -12,11 +13,11 @@ version = "0"
 description = "Quantum-dot QUA libraries and examples"
 license = { file = "LICENSE" }
 authors = [{ name = "Quantum Machines", email = "info@quantum-machines.co" }]
-requires-python = ">=3.10,<3.13"
+requires-python = ">=3.11,<3.13"
 dependencies = [
     "qm-qua>=1.2.0",
     "qualang-tools>=0.19.0",
-    "qua-libs-core@git+https://github.com/qua-platform/qua-libs-core.git",
+    "qua-libs-core>=0.5.2,<0.6",
     "numpy>=1.18.5",
     "scipy>=1.7.0",
     "matplotlib>=3.2.2",
@@ -24,19 +25,31 @@ dependencies = [
     "PyVISA>=1.11.3",
     "qcodes_contrib_drivers",
     "ipython",
+    "quantum-dots-calibrations",
 ]
 
 [tool.uv]
 package = false
+override-dependencies = [
+    "quam-builder @ git+https://github.com/qua-platform/quam-builder.git@v0.8.0",
+]
+
+[tool.uv.sources]
+quantum-dots-calibrations = { workspace = true }
+
+[tool.uv.workspace]
+members = ["qualibration_graphs/quantum_dots"]
 
 [dependency-groups]
-dev = ["black>=24.3,<25", "ruff>=0.6,<1"]
+dev = ["black>=24.3,<25", "ruff>=0.6,<1", "pytest>=8.3.5"]
 
 [tool.black]
 line-length = 120
+extend-exclude = "Quantum-Control-Applications"
 
 [tool.ruff]
 line-length = 120
+extend-exclude = ["Quantum-Control-Applications"]
 
 [tool.ruff.lint]
 # `from qm.qua import *` is the idiomatic QUA style (F403/F405); single-letter

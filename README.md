@@ -20,6 +20,10 @@ It includes:
   It also includes various examples and results from labs.
   Note that several codes there make use of the [py-qua-tools](https://github.com/qua-platform/py-qua-tools) that make QUA programs more efficient and easy to write.
   It is thus advised to download the last version.
+  QCA scripts and QUAlibrate nodes record their runs through `qua_libs_core.telemetry` when telemetry is enabled; see the [qua-libs-core telemetry docs](https://github.com/qua-platform/qua-libs-core/tree/main/docs/telemetry).
+* The ["QUAlibration Graphs"](./qualibration_graphs/quantum_dots)
+  folder contains calibration nodes and graphs for quantum-dot (Loss-DiVincenzo) experiments using the [QUAM](https://qua-platform.github.io/quam/) framework and [QUAlibrate](https://qua-platform.github.io/qualibrate/) platform.
+  The qubit-specific QUAM structure is built with components from [quam-builder](https://github.com/qua-platform/quam-builder); [qualibration-libs](https://github.com/qua-platform/qualibration-libs) supplies shared calibration utilities.
 * The ["Tutorials"](./Tutorials) folder contains an OPX + QDAC2 integration tutorial.
 
 ## Support and Contribution

@@ -18,6 +18,15 @@ from configuration import config, qop_ip
 import matplotlib.pyplot as plt
 from qualang_tools.results import fetching_tool, progress_counter
 from qualang_tools.plot import interrupt_on_close
+from qua_libs_core.telemetry import (
+    start_qca_telemetry,
+    trace_execute,
+    trace_fetching,
+    trace_get_simulated_samples,
+    trace_open_qm,
+    trace_qmm,
+    trace_simulate,
+)
 
 ##############################
 # Program-specific variables #
@@ -231,14 +240,16 @@ with program() as spiral_scan:
 #####################################
 #  Open Communication with the QOP  #
 #####################################
-qmm = QuantumMachinesManager(qop_ip)
+telemetry = start_qca_telemetry(__file__)
+
+qmm = trace_qmm(QuantumMachinesManager)(qop_ip)
 
 simulation = True
 
 if simulation is True:
     simulation_duration = 400000  # ns
 
-    job = qmm.simulate(
+    job = trace_simulate(qmm.simulate)(
         config=config,
         program=spiral_scan,
         simulate=SimulationConfig(
@@ -255,7 +266,7 @@ if simulation is True:
     )
     # plotting the waveform outputted by the OPX
     plt.figure("simulated output samples")
-    output_samples = job.get_simulated_samples()
+    output_samples = trace_get_simulated_samples(job.get_simulated_samples)()
     output_samples.con1.plot()
     plt.show()
 
@@ -293,11 +304,11 @@ if simulation is True:
 
 else:
     # Open a quantum machine
-    qm = qmm.open_qm(config)
+    qm = trace_open_qm(qmm.open_qm)(config)
     # Execute the QUA program
-    job = qm.execute(spiral_scan)
+    job = trace_execute(qm.execute)(spiral_scan)
     # fetch the data
-    results = fetching_tool(job, ["I", "Q", "iteration"], mode="live")
+    results = trace_fetching(fetching_tool)(job, ["I", "Q", "iteration"], mode="live")
     # Live plot
     fig = plt.figure()
     interrupt_on_close(fig, job)
@@ -317,3 +328,6 @@ else:
         plt.title("Stability diagram with spiral scan")
         plt.xlabel(x_element + "_scan [V]")
         plt.ylabel(y_element + "_scan [V]")
+
+# Close the root span and flush.
+telemetry.end()
