@@ -1,7 +1,6 @@
 name: ci
 
-# CI runs black, repo pytest, and a changelog check on merges to main.
-# This repo has no installable calibration package.
+# CI runs black, repo pytest, calibration package build, and a changelog check on merges to main.
 
 on:
   push:
@@ -50,3 +49,16 @@ jobs:
         run: uv sync --group dev
       - name: Run tests
         run: uv run pytest tests -q
+
+  build-package:
+    name: build calibration package
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: qualibration_graphs/quantum_dots
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+      - name: Build sdist + wheel
+        run: uv build

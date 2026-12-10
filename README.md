@@ -21,6 +21,7 @@ It includes:
   Note that several codes there make use of the [py-qua-tools](https://github.com/qua-platform/py-qua-tools) that make QUA programs more efficient and easy to write.
   It is thus advised to download the last version.
   QCA scripts record their runs through `qua_libs_core.telemetry` when telemetry is enabled; see the [qua-libs-core telemetry docs](https://github.com/qua-platform/qua-libs-core/tree/main/docs/telemetry).
+* The [`qualibration_graphs/quantum_dots`](./qualibration_graphs/quantum_dots) tree ships the **Loss-DiVincenzo** Qualibration calibration graph (`quantum-dots-calibrations`), including QUAM config, calibration utilities, and Qualibration node scripts. Node runs are instrumented with `qua_libs_core.telemetry` when telemetry is enabled.
 * The ["Tutorials"](./Tutorials) folder contains an OPX + QDAC2 integration tutorial.
 
 ## Support and Contribution

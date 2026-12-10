@@ -1,8 +1,15 @@
 ## [Unreleased]
 
+### Added
+
+- Sync Loss-DiVincenzo qualibration graphs from `qua-libs` (`03389e83`, LossDiVincenzo first release): `qualibration_graphs/quantum_dots/` as installable workspace package `quantum-dots-calibrations` (Qualibrate v2, `quam-builder` v0.8.0).
+- Instrument 36 Loss-DiVincenzo `QualibrationNode` scripts with `qua_libs_core.telemetry`.
+
 ### Changed
 
+- Raise workspace Python requirement to `>=3.11,<3.13` for Qualibrate v2 calibration deps.
 - Pin `qua-libs-core` to `>=0.5.2,<0.6`.
+- Extend CI with calibration package `uv build`.
 
 ## [2026-09-28]
 
