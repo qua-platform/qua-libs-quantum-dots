@@ -1,5 +1,11 @@
 ## [Unreleased]
 
+## [2026-12-15]
+
+### Added
+
+- `qualibration_graphs/README.md` parent doc so package README links resolve (matches superconducting / nv split layout).
+
 ### Changed
 
 - Re-sync `qualibration_graphs/quantum_dots`, QCA, and `intro-to-qdac2` from `qua-platform/qua-libs` (`151494a8`); re-applied `qua_libs_core.telemetry` on Qualibration nodes and preserved QCA telemetry.
