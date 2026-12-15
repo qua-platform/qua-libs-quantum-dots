@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### Changed
+
+- Re-sync `qualibration_graphs/quantum_dots`, QCA, and `intro-to-qdac2` from `qua-platform/qua-libs` (`151494a8`); re-applied `qua_libs_core.telemetry` on Qualibration nodes and preserved QCA telemetry.
+
 ## [2026-12-10]
 
 ### Added

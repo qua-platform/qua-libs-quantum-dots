@@ -15,7 +15,7 @@ node = QualibrationNode[NodeParameters, Quam](
 # Instantiate the QUAM class from the state file
 node.machine = Quam.load()
 
-instrument_calibration_node(node, extra_attributes=["quantum_dots"])
+instrument_calibration_node(node, extra_attributes=["qubits"])
 
 
 # %% {Close_all_quantum_machines}

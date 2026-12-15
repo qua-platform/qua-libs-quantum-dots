@@ -79,7 +79,7 @@ def custom_param(node: QualibrationNode[Parameters, Quam]):
 # Instantiate the QUAM class from the state file
 node.machine = Quam.load()
 
-instrument_calibration_node(node, extra_attributes=["quantum_dots"])
+instrument_calibration_node(node, extra_attributes=["qubits"])
 
 
 # %% {Apply_tracked_changes}
